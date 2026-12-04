@@ -19,13 +19,12 @@
 #include <iostream>
 #include <sstream>
 
+#include <cmrc/cmrc.hpp>
 #include <hoedownmm.hpp>
 
 #include "./window.hpp"
 
-extern const std::array<gchar, 1090404> highlight_js;
-extern const std::array<gchar, 1145> highlight_light_css;
-extern const std::array<gchar, 626> highlight_dark_css;
+CMRC_DECLARE(mdview::rc);
 
 extern "C" void
 mdview_uri_launch_finished(GObject* launcher_obj, GAsyncResult*, gpointer user_data)
@@ -408,7 +407,22 @@ namespace MDView
   static void
   populate_user_content(WebKitUserContentManager* manager)
   {
-    if (prefers_dark_mode())
+    auto fs = cmrc::mdview::rc::get_filesystem();
+    const auto is_dark_mode = prefers_dark_mode();
+    auto stylesheet_handle = fs.open(
+      is_dark_mode ? "dark.css" : "default.css"
+    );
+    auto hljs_handle = fs.open("highlight.js");
+    const auto stylesheet = std::string(
+      std::begin(stylesheet_handle),
+      std::end(stylesheet_handle)
+    );
+    const auto hljs = std::string(
+      std::begin(hljs_handle),
+      std::end(hljs_handle)
+    );
+
+    if (is_dark_mode)
     {
       webkit_user_content_manager_add_style_sheet(
         manager,
@@ -420,32 +434,21 @@ namespace MDView
           nullptr
         )
       );
-      webkit_user_content_manager_add_style_sheet(
-        manager,
-        webkit_user_style_sheet_new(
-          highlight_dark_css.data(),
-          WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES,
-          WEBKIT_USER_STYLE_LEVEL_USER,
-          nullptr,
-          nullptr
-        )
-      );
-    } else {
-      webkit_user_content_manager_add_style_sheet(
-        manager,
-        webkit_user_style_sheet_new(
-          highlight_light_css.data(),
-          WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES,
-          WEBKIT_USER_STYLE_LEVEL_USER,
-          nullptr,
-          nullptr
-        )
-      );
     }
+    webkit_user_content_manager_add_style_sheet(
+      manager,
+      webkit_user_style_sheet_new(
+        stylesheet.data(),
+        WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES,
+        WEBKIT_USER_STYLE_LEVEL_USER,
+        nullptr,
+        nullptr
+      )
+    );
     webkit_user_content_manager_add_script(
       manager,
       webkit_user_script_new(
-        highlight_js.data(),
+        hljs.data(),
         WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES,
         WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START,
         nullptr,

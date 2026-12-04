@@ -16,7 +16,6 @@ pkg_check_modules(WEBKITGTK webkitgtk-6.0 REQUIRED)
 
 add_executable(
   mdview
-  ./highlight.cpp
   ./main.cpp
   ./window.cpp
 )
@@ -37,6 +36,7 @@ target_link_libraries(
   ${GTKMM_LIBRARIES}
   ${WEBKITGTK_LIBRARIES}
   hoedownmm
+  mdview::rc
 )
 
 install(
