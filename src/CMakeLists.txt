@@ -1,3 +1,14 @@
+include(FetchContent)
+
+FetchContent_Declare(
+  hoedownmm
+  GIT_REPOSITORY
+    https://github.com/RauliL/hoedownmm
+  GIT_TAG
+    v1.0.0
+)
+FetchContent_MakeAvailable(hoedownmm)
+
 find_package(PkgConfig)
 
 pkg_check_modules(GTKMM gtkmm-4.0 REQUIRED)
@@ -8,15 +19,6 @@ add_executable(
   ./highlight.cpp
   ./main.cpp
   ./window.cpp
-  ../ext/hoedown/src/autolink.c
-  ../ext/hoedown/src/buffer.c
-  ../ext/hoedown/src/document.c
-  ../ext/hoedown/src/escape.c
-  ../ext/hoedown/src/html.c
-  ../ext/hoedown/src/html_blocks.c
-  ../ext/hoedown/src/html_smartypants.c
-  ../ext/hoedown/src/stack.c
-  ../ext/hoedown/src/version.c
 )
 
 target_compile_features(
@@ -34,6 +36,7 @@ target_link_libraries(
   mdview
   ${GTKMM_LIBRARIES}
   ${WEBKITGTK_LIBRARIES}
+  hoedownmm
 )
 
 install(

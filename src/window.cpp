@@ -19,7 +19,7 @@
 #include <iostream>
 #include <sstream>
 
-#include "../ext/hoedown/src/html.h"
+#include <hoedownmm.hpp>
 
 #include "./window.hpp"
 
@@ -211,30 +211,14 @@ namespace MDView
   void
   Window::set_markdown(const std::string& markdown)
   {
-    auto renderer = hoedown_html_renderer_new(HOEDOWN_HTML_ESCAPE, 0);
-    auto document = hoedown_document_new(
-      renderer,
-      static_cast<hoedown_extensions>(HOEDOWN_EXT_BLOCK | HOEDOWN_EXT_SPAN),
-      16
-    );
-    auto mdbuffer = hoedown_buffer_new(16);
+    hoedown::buffer buffer;
     std::string result;
 
-    hoedown_document_render(
-      document,
-      mdbuffer,
-      reinterpret_cast<const uint8_t*>(markdown.c_str()),
-      markdown.length()
-    );
+    hoedown::render(buffer, markdown);
     result.assign(
-      reinterpret_cast<const char*>(mdbuffer->data),
-      mdbuffer->size
+      reinterpret_cast<const char *>(buffer.data()),
+      buffer.size()
     );
-
-    hoedown_buffer_free(mdbuffer);
-    hoedown_document_free(document);
-    hoedown_html_renderer_free(renderer);
-
     set_html(result);
   }
 

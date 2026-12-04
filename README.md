@@ -22,20 +22,13 @@ cat filename.md | mdview -
 
 - [GTKmm] 4.0
 - [WebKitGTK] 6.0
-- [hoedown] (included in the repository)
+- [hoedownmm] (handled by CMake)
 
 ## How to build
 
-Before you can compile the executable, you need to update dependencies included
-in the repository as Git submodules. You can do this with:
-
-```bash
-git submodule update --init
-```
-
-After this you need to install other requirements, as well as C++17 compiler
-and [CMake] if you do not have them installed already. On Ubuntu systems this
-seems to do the trick:
+Before compilation you need to install required dependencies as well as C++20
+compiler and [CMake] if you do not have them installed already. On Ubuntu
+systems this seems to do the trick:
 
 ```bash
 sudo apt install build-essential cmake libwebkitgtk-6.0-dev libgtkmm-4.0-dev
@@ -80,5 +73,5 @@ sudo make install
 [highlight.js]: https://highlightjs.org/
 [GTKmm]: https://gtkmm.org
 [WebKitGTK]: https://webkitgtk.org
-[hoedown]: https://github.com/hoedown/hoedown
+[hoedownmm]: https://github.com/RauliL/hoedownmm
 [CMake]: https://cmake.org
